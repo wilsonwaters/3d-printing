@@ -200,6 +200,8 @@ within each case, so they widen honestly when you have few runs.
   so drift during a session (cache warmth, API load) hits both.
 - **A vanilla baseline now and then** (`--arms skill=WORKTREE,vanilla=none`)
   shows what the skill adds at all, and catches the day the model outgrows it.
+  The no-skill arm gets the same brief without "use the /3d-print-designer
+  skill", so it doesn't go looking for a copy.
 
 ## Isolation
 

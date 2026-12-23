@@ -41,6 +41,7 @@ import glob
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -50,7 +51,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import EVALS_DIR, REPO_ROOT, SKILL_REL, find_claude, find_openscad, openscad_version, save_json  # noqa: E402
+from common import EVALS_DIR, REPO_ROOT, SKILL_REL, find_claude, find_openscad, load_json, openscad_version, save_json  # noqa: E402
 import footprint  # noqa: E402
 import grade as grader  # noqa: E402
 import history  # noqa: E402
@@ -159,8 +160,21 @@ def child_env():
     return {k: v for k, v in os.environ.items() if k not in LEAKY_ENV}
 
 
+def without_skill(prompt):
+    """The same brief minus "use the /3d-print-designer skill", for the no-skill
+    arm. Left in, it sends the agent looking for a skill it doesn't have, and it
+    may find a copy elsewhere on this disk."""
+    name = re.escape("/" + os.path.basename(SKILL_REL))
+    out = re.sub(r"^Use the %s skill to (\w)" % name, lambda m: m.group(1).upper(), prompt)
+    out = re.sub(r"^Use the %s skill\.\s*" % name, "", out)
+    out = re.sub(r"\buse the %s skill to " % name, "", out)
+    if "skill" in out.lower() or os.path.basename(SKILL_REL) in out:
+        raise SystemExit("the no-skill arm's prompt still mentions the skill: %r" % out[:120])
+    return out
+
+
 def build_cmd(claude, case, arm, model, effort, scratch):
-    prompt = case["prompt"]
+    prompt = case["prompt"] if arm["plugin"] else without_skill(case["prompt"])
     cmd = [claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
            "--max-turns", str(case.get("max_turns", 150)), "--no-session-persistence",
            "--setting-sources", "project", "--permission-mode", "acceptEdits",
@@ -293,7 +307,8 @@ def run_one(job, args, claude, budget):
                 code, timed_out = proc.wait(), True
                 break
     wall = round(time.time() - t0, 1)
-    metrics = estimate_cost(tx.analyse([tpath], skill_root=arm["plugin"]), budget.rate())
+    skill_root = os.path.join(arm["plugin"], SKILL_REL) if arm["plugin"] else None
+    metrics = estimate_cost(tx.analyse([tpath], skill_root=skill_root), budget.rate())
     metrics["_tool_matches"] = grader.tool_matches(case, [tpath])
     g = grader.grade(ws, case, metrics, fixtures=fixtures, timeout=args.compile_timeout)
     everything = grader.list_files(ws)  # includes fixtures an edit case changed in place
@@ -429,8 +444,11 @@ def main():
             raise SystemExit("arm %s failed preflight: %s" % (a["name"], problem))
         print("arm %-8s ok: %s" % (a["name"], "skill %s loaded" % a.get("sha") if a["plugin"] else "no skill visible"))
     ver = subprocess.run([claude, "--version"], capture_output=True, text=True).stdout.strip()
-    save_json(os.path.join(args.out, "suite.json"), {
-        "started": datetime.datetime.now().isoformat(timespec="seconds"),
+    # A resumed suite keeps its start time: the history identifies a suite by it.
+    suite_path = os.path.join(args.out, "suite.json")
+    started = load_json(suite_path, {}).get("started")
+    save_json(suite_path, {
+        "started": started or datetime.datetime.now().isoformat(timespec="seconds"),
         "claude_version": ver, "openscad": openscad_version(find_openscad()),
         "label": args.label, "model": args.model, "effort": args.effort, "trials": args.trials,
         "cases": [c["name"] for c in chosen],
