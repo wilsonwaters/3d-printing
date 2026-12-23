@@ -282,6 +282,38 @@ review returned. The harness now strips that setting (and the parent's effort
 level), so runs behave as they would on your own machine. Treat that
 cable-clip failure as the environment's, not the skill's.
 
+### Opus 5.6: model, effort and no-skill runs (2026-12-23)
+
+All 7 standard cases, one trial per arm, same skill text (`e5a041067b`). Full
+record in the [5.6](history/claude-opus-5-6/HISTORY.md) and
+[5.5](history/claude-opus-5-5/HISTORY.md) histories.
+
+| Arm | Passed | Cost | Total run time |
+|---|---:|---:|---:|
+| Opus 5.5, `xhigh`, skill | 7/7 | $22.43 | 89 min |
+| Opus 5.6, `xhigh`, skill | 7/7 | $15.46 | 56 min |
+| Opus 5.6, `medium`, skill | 7/7 | $7.46 | 27 min |
+| Opus 5.6, `xhigh`, no skill | 6/7 | $9.77 | 51 min |
+
+- **5.6 against 5.5:** same check scores on every case, 31% cheaper.
+- **`medium` against `xhigh`:** same check scores, 52% cheaper. But `medium`
+  skipped the final Fable review on `caster-plug`, which the skill requires for
+  a multi-part mechanism, and didn't say so. No check catches that yet.
+- **No skill:** the one failure was `asks-printer`, where it designed a hook
+  instead of asking for the printer. The history's cost ratio (x0.90) and score
+  drop (-0.16) mislead: that case did different work, and other lost points are
+  mostly the skill's own file format and review step. Over the other six cases
+  it cost $8.69 against $15.33. Its pot stand starts as 24 separate first-layer
+  islands, which the gate warns about; the skill's is one piece.
+
+Read these as a first look. One trial per case gives no usable confidence
+interval, most scores are at the ceiling, and nothing was printed. The skill's
+reviewers now resolve to newer Sonnet and Fable models than in September, so
+compare with the 5.5 row here, not the baseline above. Runs share one machine,
+so software one run installs is visible to later ones.
+`review-recall` also marks some defects as missed when the review describes
+them in other words.
+
 ## Using the designs already in `3d-models/`
 
 - **Grader calibration**: `fixtures.py` re-measures 11 of them, each chosen
