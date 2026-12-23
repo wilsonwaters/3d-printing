@@ -14,6 +14,7 @@ evals/
     fixtures.py       re-measure existing 3d-models/ against a snapshot
     run.py            A/B runner: cases x skill versions x trials via claude -p
     grade.py          per-case requirement checks on a finished output folder
+    grade_export.py   the same geometry checks on exported STL/3MF (e.g. a Claude 3D Builds design)
     transcript.py     tokens/cost/behaviour from a run or an interactive session
     render.py         fixed-camera views for the judge and for you
     judge.py          blind, order-swapped pairwise judge (optional, costs tokens)
