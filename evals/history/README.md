@@ -4,4 +4,5 @@ One folder per AI model; each holds `runs.jsonl` (the data) and a generated `HIS
 
 | Model | Suites | A/B comparisons | Latest |
 |---|---:|---:|---|
-| [claude-opus-5-5](claude-opus-5-5/HISTORY.md) | 5 | 3 | 2026-10-01 |
+| [claude-opus-5-5](claude-opus-5-5/HISTORY.md) | 6 | 3 | 2026-12-23 |
+| [claude-opus-5-6](claude-opus-5-6/HISTORY.md) | 1 | 0 | 2026-12-23 |
