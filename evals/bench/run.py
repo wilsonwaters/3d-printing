@@ -41,7 +41,6 @@ import glob
 import io
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -62,11 +61,10 @@ import transcript as tx  # noqa: E402
 CASE_DIRS = [os.path.join(EVALS_DIR, "cases"), os.path.join(EVALS_DIR, "flagship")]
 TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "Agent", "Task", "Skill",
          "TodoWrite", "WebSearch", "WebFetch"]
-# Plan mode and questions need a human. The skill- and plugin-discovery tools can
-# reach a copy of the skill on your claude.ai account or in a plugin marketplace,
-# which would contaminate every arm.
+# Plan mode and questions need a human. The skill-discovery tools can reach a
+# copy of the skill on your claude.ai account, which would contaminate every arm.
 BLOCKED = ["AskUserQuestion", "EnterPlanMode", "ExitPlanMode", "SearchSkills", "ListSkills",
-           "SuggestSkills", "SearchPlugins", "ListPlugins", "SuggestPluginInstall"]
+           "SuggestSkills"]
 # Identical for every arm. It replaces the human the skill would otherwise ask.
 UNATTENDED = (
     "This is an automated, unattended evaluation run: no human will read or answer anything "
@@ -160,21 +158,8 @@ def child_env():
     return {k: v for k, v in os.environ.items() if k not in LEAKY_ENV}
 
 
-def without_skill(prompt):
-    """The same brief minus "use the /3d-print-designer skill", for the no-skill
-    arm. Left in, it sends the agent looking for a skill it doesn't have, and it
-    may find a copy elsewhere on this disk."""
-    name = re.escape("/" + os.path.basename(SKILL_REL))
-    out = re.sub(r"^Use the %s skill to (\w)" % name, lambda m: m.group(1).upper(), prompt)
-    out = re.sub(r"^Use the %s skill\.\s*" % name, "", out)
-    out = re.sub(r"\buse the %s skill to " % name, "", out)
-    if "skill" in out.lower() or os.path.basename(SKILL_REL) in out:
-        raise SystemExit("the no-skill arm's prompt still mentions the skill: %r" % out[:120])
-    return out
-
-
 def build_cmd(claude, case, arm, model, effort, scratch):
-    prompt = case["prompt"] if arm["plugin"] else without_skill(case["prompt"])
+    prompt = case["prompt"]
     cmd = [claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
            "--max-turns", str(case.get("max_turns", 150)), "--no-session-persistence",
            "--setting-sources", "project", "--permission-mode", "acceptEdits",

@@ -14,7 +14,6 @@ evals/
     fixtures.py       re-measure existing 3d-models/ against a snapshot
     run.py            A/B runner: cases x skill versions x trials via claude -p
     grade.py          per-case requirement checks on a finished output folder
-    grade_export.py   the same geometry checks on exported STL/3MF (e.g. a Claude 3D Builds design)
     transcript.py     tokens/cost/behaviour from a run or an interactive session
     render.py         fixed-camera views for the judge and for you
     judge.py          blind, order-swapped pairwise judge (optional, costs tokens)
@@ -201,8 +200,6 @@ within each case, so they widen honestly when you have few runs.
   so drift during a session (cache warmth, API load) hits both.
 - **A vanilla baseline now and then** (`--arms skill=WORKTREE,vanilla=none`)
   shows what the skill adds at all, and catches the day the model outgrows it.
-  The no-skill arm gets the same brief without "use the /3d-print-designer
-  skill", so it doesn't go looking for a copy.
 
 ## Isolation
 
@@ -218,8 +215,6 @@ claude -p <task> --plugin-dir <this arm's copy of the skill> --setting-sources p
   `anthropic-skills:3d-print-designer` synced from claude.ai) loads in every arm.
 - **Skill discovery is blocked.** `SearchSkills`, `ListSkills` and
   `SuggestSkills` are disallowed, because they can reach the claude.ai copy.
-  So are `SearchPlugins`, `ListPlugins` and `SuggestPluginInstall`, which can
-  reach a marketplace copy.
 - **Preflight check.** Before the suite starts, each arm opens a one-turn
   session and must see exactly its own skill; the vanilla arm must see none.
   Otherwise nothing runs. This isn't hypothetical: the first smoke run here
@@ -311,6 +306,8 @@ interval, most scores are at the ceiling, and nothing was printed. The skill's
 reviewers now resolve to newer Sonnet and Fable models than in September, so
 compare with the 5.5 row here, not the baseline above. Runs share one machine,
 so software one run installs is visible to later ones.
+The no-skill prompts had "use the /3d-print-designer skill" taken out by hand,
+which the harness doesn't do, so a rerun of that arm won't match exactly.
 `review-recall` also marks some defects as missed when the review describes
 them in other words.
 
