@@ -306,8 +306,9 @@ interval, most scores are at the ceiling, and nothing was printed. The skill's
 reviewers now resolve to newer Sonnet and Fable models than in September, so
 compare with the 5.5 row here, not the baseline above. Runs share one machine,
 so software one run installs is visible to later ones.
-The no-skill prompts had "use the /3d-print-designer skill" taken out by hand,
-which the harness doesn't do, so a rerun of that arm won't match exactly.
+The no-skill prompts had "use the /3d-print-designer skill" removed by a harness
+change (`75f1193`) that has since been reverted, so a rerun of that arm won't
+match exactly.
 `review-recall` also marks some defects as missed when the review describes
 them in other words.
 
