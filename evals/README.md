@@ -215,6 +215,8 @@ claude -p <task> --plugin-dir <this arm's copy of the skill> --setting-sources p
   `anthropic-skills:3d-print-designer` synced from claude.ai) loads in every arm.
 - **Skill discovery is blocked.** `SearchSkills`, `ListSkills` and
   `SuggestSkills` are disallowed, because they can reach the claude.ai copy.
+  So are `SearchPlugins`, `ListPlugins` and `SuggestPluginInstall`, which can
+  reach a marketplace copy.
 - **Preflight check.** Before the suite starts, each arm opens a one-turn
   session and must see exactly its own skill; the vanilla arm must see none.
   Otherwise nothing runs. This isn't hypothetical: the first smoke run here

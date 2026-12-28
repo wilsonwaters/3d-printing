@@ -61,10 +61,11 @@ import transcript as tx  # noqa: E402
 CASE_DIRS = [os.path.join(EVALS_DIR, "cases"), os.path.join(EVALS_DIR, "flagship")]
 TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "Agent", "Task", "Skill",
          "TodoWrite", "WebSearch", "WebFetch"]
-# Plan mode and questions need a human. The skill-discovery tools can reach a
-# copy of the skill on your claude.ai account, which would contaminate every arm.
+# Plan mode and questions need a human. The skill- and plugin-discovery tools can
+# reach a copy of the skill on your claude.ai account or in a plugin marketplace,
+# which would contaminate every arm.
 BLOCKED = ["AskUserQuestion", "EnterPlanMode", "ExitPlanMode", "SearchSkills", "ListSkills",
-           "SuggestSkills"]
+           "SuggestSkills", "SearchPlugins", "ListPlugins", "SuggestPluginInstall"]
 # Identical for every arm. It replaces the human the skill would otherwise ask.
 UNATTENDED = (
     "This is an automated, unattended evaluation run: no human will read or answer anything "
